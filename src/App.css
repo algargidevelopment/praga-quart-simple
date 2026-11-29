@@ -118,3 +118,78 @@
   .category-tab.active span,.category-tab.active:hover span{background:#bd9059;border-color:#dbb77f;color:#2f1d13}
 }
 
+/* Deja que los nombres largos respiren, sobre todo en las dos columnas del móvil. */
+.product-title-line h3,
+.photo-caption h3{
+  min-width:0;
+  hyphens:auto;
+  overflow-wrap:break-word;
+  text-wrap:balance;
+}
+.photo-caption h3{max-width:34ch;line-height:1.2}
+@media(max-width:760px){
+  .product-title-line{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:start;column-gap:5px;row-gap:3px}
+  .product-title-line h3{grid-column:1/-1;line-height:1.32}
+  .product-title-line .leader{display:none}
+  .product-title-line .product-price{grid-column:2;justify-self:end}
+  .photo-caption h3{max-width:25ch;font-size:13px;line-height:1.2}
+}
+
+/* Los formatos funcionan como pequeñas fichas de barra, con el precio fácil de localizar. */
+.product-formats{gap:6px 7px;margin-top:9px}
+.product-formats span{
+  display:inline-flex;
+  align-items:center;
+  justify-content:space-between;
+  gap:12px;
+  min-width:92px;
+  padding:7px 9px;
+  border:1px solid #a689625e;
+  border-radius:2px 7px 2px 7px;
+  background:linear-gradient(145deg,#f8f0e2,#e9dcc5);
+  box-shadow:0 2px 0 #8b70411c;
+  color:#72583d;
+  font-size:9px;
+  line-height:1.2;
+  letter-spacing:.035em;
+}
+.product-formats span:nth-child(even){
+  border-color:#8d987157;
+  background:linear-gradient(145deg,#f1efdf,#dfe0ca);
+}
+.product-formats b{
+  flex:0 0 auto;
+  color:#714523;
+  font-size:11px;
+  font-weight:700;
+  letter-spacing:0;
+  white-space:nowrap;
+}
+.product-formats span:nth-child(even) b{color:#596345}
+.product-card.has-photo .product-formats{gap:5px;margin-top:9px}
+.product-card.has-photo .product-formats span{
+  min-width:86px;
+  padding:6px 8px;
+  border:1px solid #a689625e;
+  border-radius:2px 7px 2px 7px;
+  background:linear-gradient(145deg,#f8f0e2,#e9dcc5);
+  box-shadow:0 2px 0 #8b70411c;
+  color:#72583d;
+  font-size:9px;
+}
+.product-card.has-photo .product-formats span:nth-child(even){
+  border-color:#8d987157;
+  background:linear-gradient(145deg,#f1efdf,#dfe0ca);
+}
+.product-card.has-photo .product-formats b{color:#714523;font-size:11px}
+.product-card.has-photo .product-formats span:nth-child(even) b{color:#596345}
+@media(max-width:760px){
+  .product-formats{gap:5px;margin-top:7px}
+  .product-formats span{min-width:0;gap:7px;padding:6px 7px;font-size:8px}
+  .product-formats b{font-size:10px}
+  .product-card.has-photo .product-formats{gap:4px;margin-top:7px}
+  .product-card.has-photo .product-formats span{min-width:0;gap:6px;padding:5px 6px;font-size:8px}
+  .product-card.has-photo .product-formats b{font-size:10px}
+}
+
+
