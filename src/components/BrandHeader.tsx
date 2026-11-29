@@ -15,12 +15,12 @@ export function BrandHeader() {
 
   return (
     <header className="site-header">
-      <a className="brand-lockup" href="#inicio" aria-label="Praga Quart, inicio">
+      <a className="brand-lockup" href={import.meta.env.BASE_URL} aria-label="Volver a la web de Praga Quart">
         <img className="brand-mark" src={`${import.meta.env.BASE_URL}favicon.png`} alt="" />
         <span className="brand-copy"><strong>PRAGA <i>QUART</i></strong><small>CERVECERÍA · DESDE 2012</small></span>
       </a>
       <nav className="header-nav" aria-label="Navegación principal">
-        <a href="#carta">La carta</a><a href="#casa">Nuestra casa</a>
+        <a href={import.meta.env.BASE_URL}>Inicio</a><a href="#carta">La carta</a><a href="#casa">Nuestra casa</a>
       </nav>
       <a className="header-note" href="#carta">
         <span className={`status-dot${kitchenOpen ? '' : ' closed'}`} />
