@@ -139,6 +139,8 @@ function renderBeerCarousel() {
   let activeIndex = 0
   let isAnimating = false
   let pointer = null
+  let dragFrame = 0
+  let pendingDrag = null
   const pendingMoves = []
 
   const renderStack = () => {
@@ -147,6 +149,7 @@ function renderBeerCarousel() {
       card.classList.remove('stack-active', 'stack-next', 'stack-third', 'stack-back', 'swipe-out-left', 'swipe-out-right', 'is-promoting')
       card.style.removeProperty('transform')
       card.style.removeProperty('opacity')
+      card.style.removeProperty('will-change')
       card.classList.add(distance === 0 ? 'stack-active' : distance === 1 ? 'stack-next' : distance === 2 ? 'stack-third' : 'stack-back')
       card.setAttribute('aria-hidden', String(distance !== 0))
     })
@@ -161,11 +164,16 @@ function renderBeerCarousel() {
       pendingMoves.push(direction)
       return
     }
+    if (dragFrame) window.cancelAnimationFrame(dragFrame)
+    dragFrame = 0
+    pendingDrag = null
     isAnimating = true
     const incomingIndex = (activeIndex + direction + cards.length) % cards.length
     const outgoingCard = cards[activeIndex]
     const incomingCard = cards[incomingIndex]
     track.classList.remove('is-dragging')
+    outgoingCard.style.willChange = 'transform, opacity'
+    incomingCard.style.willChange = 'transform, opacity'
     outgoingCard.style.removeProperty('transform')
     incomingCard.style.removeProperty('transform')
     incomingCard.style.removeProperty('opacity')
@@ -181,9 +189,13 @@ function renderBeerCarousel() {
   }
 
   const resetDrag = () => {
+    if (dragFrame) window.cancelAnimationFrame(dragFrame)
+    dragFrame = 0
+    pendingDrag = null
     cards.forEach((card) => {
       card.style.removeProperty('transform')
       card.style.removeProperty('opacity')
+      card.style.removeProperty('will-change')
     })
     track.classList.remove('is-dragging')
     pointer = null
@@ -206,14 +218,24 @@ function renderBeerCarousel() {
     if (!pointer.dragging) return
     if (pointer.deferred || isAnimating) return
     event.preventDefault()
-    const activeCard = cards[activeIndex]
-    const incomingIndex = (activeIndex + (pointer.dx < 0 ? 1 : -1) + cards.length) % cards.length
-    const incomingCard = cards[incomingIndex]
-    const progress = Math.min(1, Math.abs(pointer.dx) / Math.max(track.clientWidth * 0.42, 120))
-    const lift = Math.max(-10, Math.min(10, pointer.dy * 0.07))
-    activeCard.style.transform = `translate3d(calc(-50% + ${pointer.dx}px), ${lift}px, 38px) rotateY(${-pointer.dx * 0.025}deg) rotateZ(${pointer.dx * 0.045}deg) scale(1.015)`
-    incomingCard.style.transform = `translate3d(calc(-50% + ${16 * (1 - progress)}px), ${10 * (1 - progress)}px, ${20 * progress}px) rotateZ(${2.5 * (1 - progress)}deg) scale(${0.96 + 0.04 * progress})`
-    incomingCard.style.opacity = String(0.72 + 0.28 * progress)
+    pendingDrag = { dx: pointer.dx, dy: pointer.dy }
+    if (dragFrame) return
+    dragFrame = window.requestAnimationFrame(() => {
+      dragFrame = 0
+      if (!pendingDrag || isAnimating) return
+      const { dx, dy } = pendingDrag
+      pendingDrag = null
+      const activeCard = cards[activeIndex]
+      const incomingIndex = (activeIndex + (dx < 0 ? 1 : -1) + cards.length) % cards.length
+      const incomingCard = cards[incomingIndex]
+      activeCard.style.willChange = 'transform'
+      incomingCard.style.willChange = 'transform, opacity'
+      const progress = Math.min(1, Math.abs(dx) / Math.max(track.clientWidth * 0.42, 120))
+      const lift = Math.max(-8, Math.min(8, dy * 0.05))
+      activeCard.style.transform = `translate3d(calc(-50% + ${dx}px), ${lift}px, 38px) rotateZ(${dx * 0.035}deg) scale(1.01)`
+      incomingCard.style.transform = `translate3d(calc(-50% + ${16 * (1 - progress)}px), ${8 * (1 - progress)}px, ${20 * progress}px) rotateZ(${2 * (1 - progress)}deg) scale(${0.96 + 0.04 * progress})`
+      incomingCard.style.opacity = String(0.72 + 0.28 * progress)
+    })
   })
 
   track.addEventListener('pointerup', (event) => {
