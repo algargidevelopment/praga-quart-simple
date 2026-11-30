@@ -1,3 +1,5 @@
+import { products, subcategories } from './src/data/menu.ts'
+
 // Datos del local: cambia este bloque cuando se actualice la información.
 const bar = {
   menuUrl: new URL('menu/', document.baseURI).href,
@@ -46,3 +48,193 @@ navigation.querySelectorAll('a').forEach((link) => link.addEventListener('click'
   toggle.setAttribute('aria-expanded', 'false')
   toggle.setAttribute('aria-label', 'Abrir menú de navegación')
 }))
+
+const productImages = import.meta.glob('./src/assets/products/*', {
+  eager: true,
+  query: '?url',
+  import: 'default',
+})
+
+function renderBeerCarousel() {
+  const track = document.querySelector('[data-beer-track]')
+  if (!track) return
+
+  const subcategoryById = new Map(subcategories.map((subcategory) => [subcategory.id, subcategory]))
+  const beerChoices = products.filter((product) => {
+    const subcategory = subcategoryById.get(product.subcategoryId)
+    return (subcategory?.categoryId === 'cervezas' && subcategory.id !== 'sidras')
+      || subcategory?.id === 'cerveza-sin-alcohol'
+  })
+  const brandGroups = [
+    ['el-aguila-', 'el-aguila'],
+    ['amstel-', 'amstel'],
+    ['cruzcampo-', 'cruzcampo'],
+    ['paulaner-', 'paulaner'],
+    ['heineken', 'heineken'],
+    ['desperados', 'desperados'],
+    ['tyris-', 'tyris'],
+    ['leffe-', 'leffe'],
+  ]
+  const preferredBeers = new Map([
+    ['el-aguila', 'el-aguila-sin-filtrar'],
+    ['amstel', 'amstel-oro-tostada'],
+    ['paulaner', 'paulaner-weissbier'],
+    ['tyris', 'tyris-ipa'],
+    ['leffe', 'leffe-blonde'],
+  ])
+  const brandKey = (product) => brandGroups.find(([prefix]) => product.id.startsWith(prefix))?.[1] ?? product.id
+  const uniqueBeers = new Map()
+  beerChoices.forEach((product) => {
+    const key = brandKey(product)
+    const current = uniqueBeers.get(key)
+    if (!current || preferredBeers.get(key) === product.id) uniqueBeers.set(key, product)
+  })
+  const beerProducts = [...uniqueBeers.values()]
+
+  const cards = beerProducts.map((product, index) => {
+    const card = document.createElement('article')
+    card.className = 'beer-card'
+    card.setAttribute('role', 'listitem')
+    card.style.setProperty('--entry-delay', `${Math.min(index % 4, 3) * 45}ms`)
+
+    const imageStage = document.createElement('div')
+    imageStage.className = 'beer-image'
+    const imageUrl = product.imagePath ? productImages[`./src/assets/${product.imagePath}`] : undefined
+
+    if (imageUrl) {
+      const image = document.createElement('img')
+      image.src = imageUrl
+      image.alt = `${product.name}, cerveza de la carta de Praga Quart`
+      image.loading = 'lazy'
+      image.decoding = 'async'
+      imageStage.append(image)
+    } else {
+      const placeholder = document.createElement('div')
+      placeholder.className = 'beer-placeholder'
+      placeholder.setAttribute('aria-hidden', 'true')
+      imageStage.append(placeholder)
+    }
+
+    const subcategory = subcategoryById.get(product.subcategoryId)
+    const styleLabel = document.createElement('span')
+    styleLabel.textContent = subcategory?.name ?? 'Nuestra selección'
+    imageStage.append(styleLabel)
+
+    const info = document.createElement('div')
+    info.className = 'beer-info'
+    const name = document.createElement('h3')
+    name.textContent = product.name
+    const number = document.createElement('span')
+    number.className = 'beer-mark'
+    number.textContent = String(index + 1).padStart(2, '0')
+    info.append(name, number)
+    card.append(imageStage, info)
+    return card
+  })
+
+  track.replaceChildren(...cards)
+  const counter = document.querySelector('[data-beer-count]')
+  const previous = document.querySelector('[data-beer-prev]')
+  const next = document.querySelector('[data-beer-next]')
+  let activeIndex = 0
+  let isAnimating = false
+  let pointer = null
+  const pendingMoves = []
+
+  const renderStack = () => {
+    cards.forEach((card, index) => {
+      const distance = (index - activeIndex + cards.length) % cards.length
+      card.classList.remove('stack-active', 'stack-next', 'stack-third', 'stack-back', 'swipe-out-left', 'swipe-out-right', 'is-promoting')
+      card.style.removeProperty('transform')
+      card.style.removeProperty('opacity')
+      card.classList.add(distance === 0 ? 'stack-active' : distance === 1 ? 'stack-next' : distance === 2 ? 'stack-third' : 'stack-back')
+      card.setAttribute('aria-hidden', String(distance !== 0))
+    })
+    counter.textContent = `${String(activeIndex + 1).padStart(2, '0')} / ${String(cards.length).padStart(2, '0')}`
+    previous.disabled = cards.length < 2
+    next.disabled = cards.length < 2
+  }
+
+  const advance = (direction) => {
+    if (cards.length < 2) return
+    if (isAnimating) {
+      pendingMoves.push(direction)
+      return
+    }
+    isAnimating = true
+    const incomingIndex = (activeIndex + direction + cards.length) % cards.length
+    const outgoingCard = cards[activeIndex]
+    const incomingCard = cards[incomingIndex]
+    track.classList.remove('is-dragging')
+    outgoingCard.style.removeProperty('transform')
+    incomingCard.style.removeProperty('transform')
+    incomingCard.style.removeProperty('opacity')
+    outgoingCard.classList.add(direction > 0 ? 'swipe-out-left' : 'swipe-out-right')
+    incomingCard.classList.add('is-promoting')
+    activeIndex = incomingIndex
+    counter.textContent = `${String(activeIndex + 1).padStart(2, '0')} / ${String(cards.length).padStart(2, '0')}`
+    window.setTimeout(() => {
+      renderStack()
+      isAnimating = false
+      if (pendingMoves.length) advance(pendingMoves.shift())
+    }, 430)
+  }
+
+  const resetDrag = () => {
+    cards.forEach((card) => {
+      card.style.removeProperty('transform')
+      card.style.removeProperty('opacity')
+    })
+    track.classList.remove('is-dragging')
+    pointer = null
+  }
+
+  track.addEventListener('pointerdown', (event) => {
+    if (event.button > 0 || event.target.closest('button')) return
+    pointer = { id: event.pointerId, startX: event.clientX, startY: event.clientY, dx: 0, dy: 0, dragging: false, deferred: isAnimating }
+    track.setPointerCapture(event.pointerId)
+  })
+
+  track.addEventListener('pointermove', (event) => {
+    if (!pointer || pointer.id !== event.pointerId) return
+    pointer.dx = event.clientX - pointer.startX
+    pointer.dy = event.clientY - pointer.startY
+    if (!pointer.dragging && Math.abs(pointer.dx) > 7 && Math.abs(pointer.dx) > Math.abs(pointer.dy) * 1.15) {
+      pointer.dragging = true
+      track.classList.add('is-dragging')
+    }
+    if (!pointer.dragging) return
+    if (pointer.deferred || isAnimating) return
+    event.preventDefault()
+    const activeCard = cards[activeIndex]
+    const incomingIndex = (activeIndex + (pointer.dx < 0 ? 1 : -1) + cards.length) % cards.length
+    const incomingCard = cards[incomingIndex]
+    const progress = Math.min(1, Math.abs(pointer.dx) / Math.max(track.clientWidth * 0.42, 120))
+    const lift = Math.max(-10, Math.min(10, pointer.dy * 0.07))
+    activeCard.style.transform = `translate3d(calc(-50% + ${pointer.dx}px), ${lift}px, 38px) rotateY(${-pointer.dx * 0.025}deg) rotateZ(${pointer.dx * 0.045}deg) scale(1.015)`
+    incomingCard.style.transform = `translate3d(calc(-50% + ${16 * (1 - progress)}px), ${10 * (1 - progress)}px, ${20 * progress}px) rotateZ(${2.5 * (1 - progress)}deg) scale(${0.96 + 0.04 * progress})`
+    incomingCard.style.opacity = String(0.72 + 0.28 * progress)
+  })
+
+  track.addEventListener('pointerup', (event) => {
+    if (!pointer || pointer.id !== event.pointerId) return
+    const { dx, dragging } = pointer
+    pointer = null
+    if (dragging && Math.abs(dx) > Math.max(track.clientWidth * 0.18, 58)) advance(dx < 0 ? 1 : -1)
+    else resetDrag()
+  })
+  track.addEventListener('pointercancel', (event) => {
+    if (pointer?.id === event.pointerId) resetDrag()
+  })
+  track.addEventListener('dragstart', (event) => event.preventDefault())
+  track.addEventListener('keydown', (event) => {
+    if (event.key !== 'ArrowLeft' && event.key !== 'ArrowRight') return
+    event.preventDefault()
+    advance(event.key === 'ArrowRight' ? 1 : -1)
+  })
+  previous.addEventListener('click', () => advance(-1))
+  next.addEventListener('click', () => advance(1))
+  renderStack()
+}
+
+renderBeerCarousel()
