@@ -31,7 +31,7 @@ export function BrandHeader() {
       <header className="site-header">
         <a className="brand-lockup" href={homeUrl} aria-label="Volver a la web de Praga Quart">
           <img className="brand-mark" src={`${homeUrl}praga-favicon.png`} alt="" />
-          <span className="brand-copy"><strong>PRAGA <i>QUART</i></strong><small>CERVECERÍA DE BARRIO</small></span>
+          <span className="brand-copy"><strong>PRAGA <i>QUART</i></strong><small>CERVECERÍA · DESDE 2012</small></span>
         </a>
         <button className="nav-toggle" type="button" aria-expanded={menuOpen} aria-label={menuOpen ? 'Cerrar menú de navegación' : 'Abrir menú de navegación'} onClick={() => setMenuOpen((open) => !open)}><span /><span /></button>
         <nav className={`navigation${menuOpen ? ' open' : ''}`} aria-label="Navegación principal">
