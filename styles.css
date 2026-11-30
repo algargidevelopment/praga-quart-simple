@@ -74,3 +74,4 @@
 .hero-art .art-caption{z-index:2;right:8%;bottom:20%;padding:12px 15px;background:linear-gradient(105deg,#21140fd9,#21140fbf);border:1px solid #d1a36a6b;border-left:2px solid #d1a36a;color:#f4e2c6;font-size:10px;letter-spacing:.15em;text-shadow:0 1px 3px #000;box-shadow:0 8px 22px #160c0980;backdrop-filter:blur(5px)}
 .hero-art .art-caption i{color:#dfb783}
 @media(max-width:620px){.hero-art-photo{object-position:center 55%}.hero-art-photo{-webkit-mask-image:linear-gradient(90deg,transparent 0%,#000 18%);mask-image:linear-gradient(90deg,transparent 0%,#000 18%)}.hero-art .art-caption{right:7%;bottom:19%;padding:9px 11px;font-size:8px;letter-spacing:.12em}}
+.beer-controls button{display:flex;align-items:center;justify-content:center;padding:0;line-height:1}
