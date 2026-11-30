@@ -29,7 +29,7 @@ export function ProductCard({ product, photo }: Props) {
           <div className="product-title-line"><h3>{product.name}</h3><span className="leader" /><strong className="product-price">{displayPrice}</strong></div>
           {product.description && <p className="product-description">{product.description}</p>}
         </>}
-        {visibleFormats.length > 1 && <div className="product-formats">{visibleFormats.map((format) => <span key={format.name}>{format.name}<b>{format.price.toFixed(2)} €</b></span>)}</div>}
+        {visibleFormats.length > 1 && <div className={`product-formats ${visibleFormats.length === 2 ? 'product-formats-pair' : ''}`}>{visibleFormats.map((format) => <span key={format.name} title={format.name}><span className="format-label">{format.name}</span><b>{format.price.toFixed(2)} €</b></span>)}</div>}
         {visibleFormats.length === 1 && product.formats.length > 1 && <div className="product-formats"><span>{visibleFormats[0].name}<b>{visibleFormats[0].price.toFixed(2)} €</b></span></div>}
         {visibleFormats.length === 1 && product.formats.length === 1 && <span className="format-note">{visibleFormats[0].name}</span>}
       </div>

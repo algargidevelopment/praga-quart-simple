@@ -35,6 +35,27 @@ document.querySelectorAll('[data-email-link]').forEach((link) => { link.textCont
 document.querySelectorAll('[data-site-link]').forEach((link) => { link.href = bar.website; link.target = '_blank'; link.rel = 'noopener noreferrer' })
 document.querySelectorAll('[data-year]').forEach((el) => { el.textContent = new Date().getFullYear() })
 
+const kitchenStatus = document.querySelector('[data-kitchen-status]')
+const updateKitchenStatus = () => {
+  if (!kitchenStatus) return
+  const timeParts = new Intl.DateTimeFormat('en-GB', {
+    timeZone: 'Europe/Madrid',
+    hour: '2-digit',
+    minute: '2-digit',
+    hourCycle: 'h23',
+  }).formatToParts(new Date())
+  const hour = Number(timeParts.find((part) => part.type === 'hour')?.value ?? 0)
+  const minute = Number(timeParts.find((part) => part.type === 'minute')?.value ?? 0)
+  const time = hour * 60 + minute
+  const open = time >= 18 * 60 && time < 22 * 60 + 30
+  const label = kitchenStatus.querySelector('[data-kitchen-label]')
+  const dot = kitchenStatus.querySelector('.status-dot')
+  if (label) label.textContent = `Cocina ${open ? 'abierta' : 'cerrada'}`
+  if (dot) dot.classList.toggle('closed', !open)
+}
+updateKitchenStatus()
+window.setInterval(updateKitchenStatus, 30_000)
+
 const toggle = document.querySelector('.nav-toggle')
 const navigation = document.querySelector('.navigation')
 toggle.addEventListener('click', () => {
