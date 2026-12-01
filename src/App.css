@@ -239,6 +239,11 @@
 @media(max-width:430px){
   html,body{max-width:100%;overflow-x:clip}
   .page-shell{width:100%;max-width:100%;min-width:0}
+  .subcategory-heading{display:grid;grid-template-columns:auto minmax(0,1fr) 26px;column-gap:8px;width:100%;min-width:0;align-items:center}
+  .subcategory-heading .section-number{grid-column:1}
+  .subcategory-heading h2{grid-column:2;min-width:0;max-width:100%;font-size:clamp(12px,4vw,16px);line-height:1.18;letter-spacing:-.02em;white-space:nowrap}
+  .subcategory-heading .heading-rule{display:none}
+  .subcategory-heading .subcategory-chevron{grid-column:3;grid-row:1;width:26px;min-width:26px}
 }
 html,body,#root{width:100%;max-width:100%;overflow-x:clip}
 .page-shell{width:100%;max-width:1800px;overflow-x:clip;overflow-y:visible}
