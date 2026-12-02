@@ -1,4 +1,5 @@
 import { products, subcategories } from './src/data/menu.ts'
+import { getCurrentPromotion } from './src/services/promotionService.ts'
 
 // Datos del local: cambia este bloque cuando se actualice la información.
 const bar = {
@@ -34,6 +35,28 @@ document.querySelectorAll('[data-phone-secondary]').forEach((link) => { link.tex
 document.querySelectorAll('[data-email-link]').forEach((link) => { link.textContent = bar.email; link.href = `mailto:${bar.email}` })
 document.querySelectorAll('[data-site-link]').forEach((link) => { link.href = bar.website; link.target = '_blank'; link.rel = 'noopener noreferrer' })
 document.querySelectorAll('[data-year]').forEach((el) => { el.textContent = new Date().getFullYear() })
+
+const promotionBanner = document.querySelector('[data-promotion-banner]')
+void getCurrentPromotion().then((promotion) => {
+  if (!promotionBanner || !promotion || !promotion.display.homepage) return
+  const { content } = promotion
+  promotionBanner.hidden = false
+  promotionBanner.querySelector('[data-promo-badge]').textContent = content.badge
+  promotionBanner.querySelector('[data-promo-badge-note]').textContent = content.badgeNote
+  promotionBanner.querySelector('[data-promo-eyebrow]').textContent = content.eyebrow
+  promotionBanner.querySelector('[data-promo-title]').textContent = content.title
+  promotionBanner.querySelector('[data-promo-description]').textContent = content.description
+  promotionBanner.querySelector('[data-promo-offer]').textContent = content.offer
+  promotionBanner.querySelector('[data-promo-validity]').textContent = content.validity
+  promotionBanner.querySelector('[data-promo-action]').textContent = content.callout
+  const conditions = promotionBanner.querySelector('[data-promo-conditions]')
+  conditions.replaceChildren(...content.conditions.map((condition) => {
+    const item = document.createElement('li')
+    item.textContent = condition
+    return item
+  }))
+  conditions.hidden = content.conditions.length === 0
+})
 
 const kitchenStatus = document.querySelector('[data-kitchen-status]')
 const updateKitchenStatus = () => {

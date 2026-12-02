@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react'
 import { BrandHeader } from './components/BrandHeader'
 import { CategoryTabs } from './components/CategoryTabs'
 import { MenuHero } from './components/MenuHero'
+import { PromotionExperience } from './components/PromotionExperience'
 import { MenuSection } from './components/MenuSection'
 import { categories, products, subcategories } from './data/menu'
 import './App.css'
@@ -35,6 +36,7 @@ function App() {
       <BrandHeader />
       <main>
         <MenuHero />
+        <PromotionExperience />
         <section className="menu-wrap" id="carta">
           <div className="menu-intro">
             <div><p className="eyebrow dark-eyebrow">LO QUE NOS GUSTA PONER EN LA MESA</p><h2>La carta<span>.</span></h2></div>
