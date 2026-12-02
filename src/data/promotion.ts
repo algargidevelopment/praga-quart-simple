@@ -14,6 +14,7 @@ export type Promotion = {
     offer: string
     validity: string
     callout: string
+    homepageLinkText: string
     conditions: string[]
   }
   display: {
@@ -48,6 +49,7 @@ export const promotions: Promotion[] = [
       offer: '2 raciones por 9 €',
       validity: 'Válida hasta el domingo 6 de diciembre',
       callout: '¡El doble de nachos, por el precio de uno!',
+      homepageLinkText: 'Ver la carta',
       conditions: [],
     },
     display: {

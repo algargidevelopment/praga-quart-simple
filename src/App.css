@@ -347,3 +347,19 @@ html,body,#root{width:100%;max-width:100%;overflow-x:clip}
 .promotion-dialog-badge small{margin-top:5px;color:#e5bf8d;font:700 7px 'DM Sans',sans-serif;letter-spacing:.1em}
 .promo-conditions{margin:4px 0 0;padding-left:15px;color:#8d6a43;font-size:9px;line-height:1.5}
 .promo-dialog-conditions{color:#d7bd99;text-align:left}
+
+.category-tab-icon{color:#8e653d;box-shadow:inset 0 1px 2px #fff9eb8a,0 1px 2px #704a2815}
+.category-tab-icon svg{display:block;width:21px;height:21px;fill:none;stroke:currentColor;stroke-width:1.55;stroke-linecap:round;stroke-linejoin:round}
+.category-tab.active .category-tab-icon{color:#3c2818;box-shadow:inset 0 1px 2px #f4d5a788,0 1px 2px #2f1d131a}
+@media(max-width:760px){.category-tab-icon svg{width:19px;height:19px}}
+@media(max-width:390px){.category-tab-icon svg{width:18px;height:18px}}
+
+.category-tab-icon{--category-icon-color:#936844;color:var(--category-icon-color);border-color:#a7875c6b;background:#e9ddc8}
+.category-tab-icon-comida{--category-icon-color:#a45f35;background:#f3e5d6;border-color:#dfbfa1}
+.category-tab-icon-cervezas{--category-icon-color:#a87623;background:#f3e7c9;border-color:#dfc58e}
+.category-tab-icon-destilados{--category-icon-color:#89553e;background:#edddd2;border-color:#d5b29b}
+.category-tab-icon-cocteles{--category-icon-color:#a94c70;background:#f2dfe5;border-color:#d9afbe}
+.category-tab-icon-vinos{--category-icon-color:#8b3c4a;background:#efdee0;border-color:#d5afb4}
+.category-tab-icon-sin-alcohol{--category-icon-color:#467f8a;background:#deebea;border-color:#a9c5c6}
+.category-tab-icon-sidras{--category-icon-color:#718c3e;background:#e6ead7;border-color:#bfcca0}
+.category-tab.active .category-tab-icon{color:var(--category-icon-color);border-color:color-mix(in srgb,var(--category-icon-color),#fff 45%);background:color-mix(in srgb,var(--category-icon-color),#fff 82%)}
