@@ -499,7 +499,7 @@ html,body,#root{width:100%;max-width:100%;overflow-x:clip}
 }
 @media(max-width:760px){.product-dialog-image>img{top:14px}}
 @media(max-width:380px){.product-dialog-image>img{top:10px}}
-.product-dialog{animation:none;transform-origin:center center}
+.product-dialog{animation:none;transform-origin:top left}
 .product-card-trigger{flex:1;min-height:100%}
 .product-card-hint{margin:auto 11px 0;padding-top:6px}
 @media(prefers-reduced-motion:reduce){.product-dialog{animation:none!important}}

@@ -11,6 +11,7 @@ export function ProductCard({ product, photo }: Props) {
   const dialogRef = useRef<HTMLElement>(null)
   const backdropRef = useRef<HTMLDivElement>(null)
   const originRectRef = useRef<DOMRect | null>(null)
+  const animationRef = useRef<Animation | null>(null)
   const closingRef = useRef(false)
   const firstPrice = product.formats[0]
   const displayPrice = firstPrice
@@ -24,18 +25,24 @@ export function ProductCard({ product, photo }: Props) {
     if (!isOpen || !dialog || !origin || window.matchMedia('(prefers-reduced-motion: reduce)').matches) return
 
     const target = dialog.getBoundingClientRect()
-    const dx = origin.left + origin.width / 2 - (target.left + target.width / 2)
-    const dy = origin.top + origin.height / 2 - (target.top + target.height / 2)
+    const dx = origin.left - target.left
+    const dy = origin.top - target.top
     const sx = Math.max(.08, origin.width / target.width)
     const sy = Math.max(.08, origin.height / target.height)
     dialog.style.willChange = 'transform, opacity'
     const animation = dialog.animate([
-      { transform: `translate(${dx}px, ${dy}px) scale(${sx}, ${sy})`, opacity: .8 },
-      { transform: 'translate(0, 0) scale(1, 1)', opacity: 1 },
-    ], { duration: 420, easing: 'cubic-bezier(.2,.8,.2,1)' })
+      { transform: `translate(${dx}px, ${dy}px) scale(${sx}, ${sy})` },
+      { transform: 'translate(0, 0) scale(1, 1)' },
+    ], { duration: 440, easing: 'cubic-bezier(.2,.8,.2,1)', fill: 'both' })
+    animationRef.current = animation
     animation.onfinish = () => {
-      animation.cancel()
       dialog.style.willChange = ''
+      if (closingRef.current) {
+        closingRef.current = false
+        animationRef.current = null
+        setIsOpen(false)
+        requestAnimationFrame(() => triggerRef.current?.focus())
+      }
     }
   }, [isOpen])
 
@@ -61,32 +68,18 @@ export function ProductCard({ product, photo }: Props) {
   function close() {
     if (closingRef.current) return
     const dialog = dialogRef.current
-    const origin = triggerRef.current?.getBoundingClientRect()
-    if (!dialog || !origin || window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+    const animation = animationRef.current
+    if (!dialog || !animation || window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+      closingRef.current = false
       setIsOpen(false)
       requestAnimationFrame(() => triggerRef.current?.focus())
       return
     }
 
     closingRef.current = true
-    const target = dialog.getBoundingClientRect()
-    const dx = origin.left + origin.width / 2 - (target.left + target.width / 2)
-    const dy = origin.top + origin.height / 2 - (target.top + target.height / 2)
-    const sx = Math.max(.08, origin.width / target.width)
-    const sy = Math.max(.08, origin.height / target.height)
     dialog.style.willChange = 'transform, opacity'
-    const animation = dialog.animate([
-      { transform: 'translate(0, 0) scale(1, 1)', opacity: 1 },
-      { transform: `translate(${dx}px, ${dy}px) scale(${sx}, ${sy})`, opacity: .8 },
-    ], { duration: 300, easing: 'cubic-bezier(.45,0,.8,.3)' })
     backdropRef.current?.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 260, easing: 'ease-in' })
-    animation.onfinish = () => {
-      animation.cancel()
-      dialog.style.willChange = ''
-      closingRef.current = false
-      setIsOpen(false)
-      requestAnimationFrame(() => triggerRef.current?.focus())
-    }
+    animation.reverse()
   }
 
   function open() {
