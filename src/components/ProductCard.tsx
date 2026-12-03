@@ -9,10 +9,8 @@ export function ProductCard({ product, photo }: Props) {
   const triggerRef = useRef<HTMLButtonElement>(null)
   const closeRef = useRef<HTMLButtonElement>(null)
   const dialogRef = useRef<HTMLElement>(null)
-  const backdropRef = useRef<HTMLDivElement>(null)
   const originRectRef = useRef<DOMRect | null>(null)
   const animationRef = useRef<Animation | null>(null)
-  const closingRef = useRef(false)
   const firstPrice = product.formats[0]
   const displayPrice = firstPrice
     ? `${product.formats.length > 1 ? 'Desde ' : ''}${firstPrice.price.toFixed(2)} €`
@@ -35,15 +33,7 @@ export function ProductCard({ product, photo }: Props) {
       { transform: 'translate(0, 0) scale(1, 1)' },
     ], { duration: 440, easing: 'cubic-bezier(.2,.8,.2,1)', fill: 'both' })
     animationRef.current = animation
-    animation.onfinish = () => {
-      dialog.style.willChange = ''
-      if (closingRef.current) {
-        closingRef.current = false
-        animationRef.current = null
-        setIsOpen(false)
-        requestAnimationFrame(() => triggerRef.current?.focus())
-      }
-    }
+    animation.onfinish = () => { dialog.style.willChange = '' }
   }, [isOpen])
 
   useEffect(() => {
@@ -66,27 +56,16 @@ export function ProductCard({ product, photo }: Props) {
   }, [isOpen])
 
   function close() {
-    if (closingRef.current) return
-    const dialog = dialogRef.current
-    const animation = animationRef.current
-    if (!dialog || !animation || window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
-      closingRef.current = false
-      setIsOpen(false)
-      requestAnimationFrame(() => triggerRef.current?.focus())
-      return
-    }
-
-    closingRef.current = true
-    dialog.style.willChange = 'transform, opacity'
-    backdropRef.current?.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 260, easing: 'ease-in' })
-    animation.reverse()
+    animationRef.current?.cancel()
+    animationRef.current = null
+    setIsOpen(false)
+    requestAnimationFrame(() => triggerRef.current?.focus())
   }
 
   function open() {
     const trigger = triggerRef.current
     if (!trigger) return
     originRectRef.current = trigger.getBoundingClientRect()
-    closingRef.current = false
     setIsOpen(true)
   }
 
@@ -119,7 +98,7 @@ export function ProductCard({ product, photo }: Props) {
         <span className="product-card-hint" aria-hidden="true">Ver detalle <span>↗</span></span>
       </button>
 
-      {isOpen && createPortal(<div ref={backdropRef} className="product-dialog-backdrop" onMouseDown={(event) => { if (event.target === event.currentTarget) close() }}>
+      {isOpen && createPortal(<div className="product-dialog-backdrop" onMouseDown={(event) => { if (event.target === event.currentTarget) close() }}>
         <section ref={dialogRef} className="product-dialog" role="dialog" aria-modal="true" aria-labelledby={`product-dialog-title-${product.id}`}>
           <button ref={closeRef} type="button" className="product-dialog-close" onClick={close} aria-label="Cerrar detalles">×</button>
           <div className="product-dialog-image">
