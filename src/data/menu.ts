@@ -7,7 +7,7 @@ export type Category = { id: string; name: string; icon: string; note: string; s
 export type Subcategory = { id: string; categoryId: string; name: string; sortOrder: number }
 export type Format = { name: string; price: number; sortOrder: number }
 export type Product = {
-  id: string; subcategoryId: string; name: string; description: string; imagePath: string
+  id: string; subcategoryId: string; name: string; description: string
   detailDescription: string; style: string; origin: string; abv: string; sourceUrl: string
   sortOrder: number; active: boolean; formats: Format[]
 }
@@ -58,7 +58,7 @@ export const products: Product[] = records(productsCsv)
   .filter((row) => row.active === 'true')
   .map((row) => ({
     id: row.id, subcategoryId: row.subcategory_id, name: row.name, description: row.description,
-    imagePath: row.image_path, detailDescription: row.detail_description ?? '', style: row.style ?? '',
+    detailDescription: row.detail_description ?? '', style: row.style ?? '',
     origin: row.origin ?? '', abv: row.abv ?? '', sourceUrl: row.source_url ?? '',
     sortOrder: Number(row.sort_order), active: row.active === 'true',
     formats: (formatsByProduct.get(row.id) ?? []).sort((a, b) => a.sortOrder - b.sortOrder),

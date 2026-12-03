@@ -35,7 +35,7 @@ export function MenuSection({ category, subcategories, products }: Props) {
             <span className="subcategory-chevron" aria-hidden="true" />
           </button>
           {!collapsedSections.has(subcategory.id) && <div className="product-grid" id={`subcategory-products-${subcategory.id}`}>{sectionProducts.map((product) => {
-            const photo = product.imagePath ? productImages[`../assets/${product.imagePath}`] : undefined
+            const photo = productImages[`../assets/products/${product.id}.png`]
             return <ProductCard key={product.id} product={product} photo={photo} />
           })}</div>}
         </section>

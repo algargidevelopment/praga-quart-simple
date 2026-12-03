@@ -146,7 +146,7 @@ function renderBeerCarousel() {
 
     const imageStage = document.createElement('div')
     imageStage.className = 'beer-image'
-    const imageUrl = product.imagePath ? productImages[`./src/assets/${product.imagePath}`] : undefined
+    const imageUrl = productImages[`./src/assets/products/${product.id}.png`]
 
     if (imageUrl) {
       const image = document.createElement('img')
